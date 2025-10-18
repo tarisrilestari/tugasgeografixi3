@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Keragaman Hayati - Ujian Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Utama */
+        :root {
+            --primary-color: #007bff; /* Biru Primer */
+            --secondary-color: #f8f9fa; /* Putih/Abu-abu Sangat Terang */
+            --text-color: #343a40; /* Hitam Kebiruan */
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #fff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        /* Styling Tombol Umum */
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        /* Bagian Awal Kuis (Input Nama) */
+        #start-screen, #result-screen, #finished-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        #start-screen input[type="text"] {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        /* Bagian Kuis Aktif */
+        #quiz-container {
+            display: none;
+        }
+
+        .question-card {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out; /* Animasi transisi antar soal */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* Styling Opsi Jawaban */
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: block;
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .option-label:hover {
+            background-color: #e9ecef;
+            border-color: var(--primary-color);
+        }
+
+        .option-input:checked + .option-label {
+            background-color: #cce5ff; /* Biru muda saat terpilih */
+            border-color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .option-input {
+            /* Sembunyikan radio button bawaan */
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Kontrol Navigasi */
+        .navigation-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        /* Hasil dan Pesan Selesai */
+        #result-score {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 20px;
+        }
+
+        #finished-message p {
+            font-size: 20px;
+            color: #28a745; /* Hijau untuk pesan sukses */
+            font-weight: 600;
+        }
+        
+        #download-section {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed #ced4da;
+            text-align: center;
+        }
+
+        #download-section p {
+            margin-bottom: 15px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Kuis Keragaman Hayati</h1>
+
+        <div id="start-screen">
+            <h2>Selamat Datang!</h2>
+            <p>Masukkan nama Anda untuk memulai kuis 25 soal.</p>
+            <input type="text" id="student-name" placeholder="Nama Lengkap Anda" required>
+            <button id="start-quiz-btn" class="btn-primary" disabled>Mulai Kuis</button>
+            
+            <div id="download-section">
+                <p>Khusus untuk Guru/Admin:</p>
+                <button id="download-results-btn" class="btn-secondary">Download Hasil Kuis (.csv)</button>
+            </div>
+        </div>
+
+        <div id="finished-message" style="display:none;">
+            <p>Kamu sudah menyelesaikan kuis ini. Terima kasih! 🎉</p>
+        </div>
+
+        <div id="quiz-container" style="display:none;">
+            <div class="question-card">
+                <p class="question-number"><span id="current-q-num">1</span> dari <span id="total-q-num">25</span></p>
+                <p class="question-text" id="question-text"></p>
+                <ul class="options-list" id="options-list">
+                    </ul>
+            </div>
+
+            <div class="navigation-controls">
+                <button id="prev-btn" class="btn-secondary">« Sebelumnya</button>
+                <button id="next-btn" class="btn-primary">Selanjutnya »</button>
+            </div>
+        </div>
+
+        <div id="result-screen" style="display:none;">
+            <h2>Hasil Kuis</h2>
+            <p>Terima kasih, <span id="final-student-name" style="font-weight: 600;"></span>!</p>
+            <p id="result-score">Skor Anda: 0 dari 100</p>
+            <p id="time-taken">Waktu Pengerjaan: </p>
+            <p style="margin-top: 30px; color: #28a745; font-weight: 600;">Kerja bagus! Terus tingkatkan kemampuanmu 💪</p>
+        </div>
+    </div>
+
+    <script>
+        // Data Soal Keragaman Hayati
+        const quizData = [
+            {
+                q: "Apa yang dimaksud dengan keragaman genetik?",
+                options: ["Variasi jenis makhluk hidup di suatu ekosistem.", "Variasi sifat antar individu dalam satu spesies.", "Variasi ekosistem di bumi.", "Variasi ukuran populasi makhluk hidup.", "Variasi bentuk morfologi suatu organisme."],
+                answer: "Variasi sifat antar individu dalam satu spesies."
+            },
+            {
+                q: "Hutan hujan tropis memiliki tingkat keragaman hayati yang sangat tinggi, hal ini merupakan contoh dari keragaman tingkat...",
+                options: ["Spesies", "Genetik", "Ekosistem", "Morfologi", "Habitat"],
+                answer: "Ekosistem"
+            },
+            {
+                q: "Salah satu penyebab utama hilangnya keragaman hayati global adalah...",
+                options: ["Pertanian monokultur", "Konservasi insitu", "Penebangan hutan berlebihan (deforestasi)", "Peningkatan urbanisasi", "Penggunaan pupuk organik"],
+                answer: "Penebangan hutan berlebihan (deforestasi)"
+            },
+            {
+                q: "Hewan endemik adalah hewan yang...",
+                options: ["Hidup di dua benua atau lebih.", "Bermigrasi musiman.", "Hanya ditemukan di wilayah geografis tertentu.", "Dapat hidup di berbagai jenis ekosistem.", "Terancam punah secara global."],
+                answer: "Hanya ditemukan di wilayah geografis tertentu."
+            },
+            {
+                q: "Tumbuhan dan hewan di wilayah Indonesia bagian barat memiliki kemiripan dengan fauna Asia, hal ini dipisahkan oleh garis imajiner yang dikenal sebagai Garis...",
+                options: ["Wallace", "Weber", "Lombok", "Sunda", "Sahul"],
+                answer: "Wallace"
+            },
+            {
+                q: "Usaha perlindungan keragaman hayati di habitat aslinya (misalnya taman nasional, cagar alam) disebut...",
+                options: ["Konservasi eksitu", "Restorasi", "Rehabilitasi", "Konservasi insitu", "Domestikasi"],
+                answer: "Konservasi insitu"
+            },
+            {
+                q: "Manfaat keragaman hayati di bidang farmasi adalah sebagai...",
+                options: ["Sumber bahan bangunan.", "Bahan baku kosmetik alami.", "Sumber oksigen utama.", "Bahan baku obat-obatan.", "Indikator pencemaran lingkungan."],
+                answer: "Bahan baku obat-obatan."
+            },
+            {
+                q: "Dalam sistem klasifikasi, urutan takson dari yang tertinggi ke terendah adalah...",
+                options: ["Kingdom, Filum, Ordo, Kelas, Famili, Genus, Spesies", "Kingdom, Filum, Kelas, Ordo, Famili, Genus, Spesies", "Kingdom, Kelas, Filum, Ordo, Famili, Genus, Spesies", "Spesies, Genus, Famili, Ordo, Kelas, Filum, Kingdom", "Filum, Kingdom, Kelas, Ordo, Famili, Genus, Spesies"],
+                answer: "Kingdom, Filum, Kelas, Ordo, Famili, Genus, Spesies"
+            },
+            {
+                q: "Jenis keragaman yang paling mudah diamati dan diukur di lapangan adalah keragaman tingkat...",
+                options: ["Genetik", "Spesies", "Ekosistem", "Populasi", "Taksonomi"],
+                answer: "Spesies"
+            },
+            {
+                q: "Contoh dari keragaman genetik adalah variasi warna pada bunga mawar (merah, putih, kuning) yang termasuk dalam spesies yang sama yaitu *Rosa sp.*. Benar atau salah?",
+                options: ["Benar", "Salah", "Tidak ada jawaban yang benar", "Jawaban A dan B benar", "Tidak dapat disimpulkan"],
+                answer: "Benar"
+            },
+            {
+                q: "Faktor yang paling memengaruhi keragaman ekosistem di suatu wilayah adalah...",
+                options: ["Variasi genetik populasi.", "Tingkat urbanisasi.", "Ketinggian tempat dan iklim.", "Jumlah populasi manusia.", "Tingkat pendidikan masyarakat."],
+                answer: "Ketinggian tempat dan iklim."
+            },
+            {
+                q: "Fauna di Indonesia bagian timur memiliki kemiripan dengan fauna...",
+                options: ["Asia", "Australia", "Afrika", "Eropa", "Amerika"],
+                answer: "Australia"
+            },
+            {
+                q: "Apa yang menjadi ciri khas dari Taman Nasional sebagai kawasan konservasi?",
+                options: ["Hanya untuk penelitian ilmiah.", "Hanya melindungi satu jenis spesies.", "Dapat dimanfaatkan untuk wisata alam yang terbatas.", "Semua kegiatan dilarang keras.", "Hanya melindungi flora, bukan fauna."],
+                answer: "Dapat dimanfaatkan untuk wisata alam yang terbatas."
+            },
+            {
+                q: "Kucing (*Felis catus*) dan harimau (*Panthera tigris*) berada dalam satu takson yang sama, yaitu...",
+                options: ["Spesies", "Genus", "Famili", "Ordo", "Kelas"],
+                answer: "Famili"
+            },
+            {
+                q: "Istilah untuk spesies yang keberadaannya terancam punah secara global adalah...",
+                options: ["Dominan", "Invasif", "Endemik", "Eksotik", "Terancam"],
+                answer: "Terancam"
+            },
+            {
+                q: "Peran utama hutan bakau (mangrove) dalam menjaga keragaman hayati adalah...",
+                options: ["Menyediakan kayu bakar.", "Sebagai tempat pembuangan limbah.", "Sebagai habitat berbagai jenis ikan dan krustasea.", "Mempercepat erosi pantai.", "Meningkatkan salinitas air laut."],
+                answer: "Sebagai habitat berbagai jenis ikan dan krustasea."
+            },
+            {
+                q: "Hewan badak bercula satu (*Rhinoceros sondaicus*) merupakan contoh spesies yang dilindungi secara ketat. Hal ini termasuk upaya konservasi...",
+                options: ["Eksitu", "Insitu", "Rehabilitasi", "Domestikasi", "Kultur jaringan"],
+                answer: "Insitu"
+            },
+            {
+                q: "Contoh dari keragaman ekosistem di Indonesia adalah...",
+                options: ["Variasi warna pada bunga anggrek.", "Perbedaan antara hutan tropis dan padang rumput.", "Variasi ras pada manusia.", "Perbedaan antara anjing pudel dan anjing herder.", "Variasi bentuk daun pada pohon jati."],
+                answer: "Perbedaan antara hutan tropis dan padang rumput."
+            },
+            {
+                q: "Apa dampak negatif dari introduksi spesies asing (invasif) terhadap keragaman hayati lokal?",
+                options: ["Meningkatkan variasi genetik.", "Menambah estetika lingkungan.", "Meningkatkan populasi hewan lokal.", "Menyingkirkan spesies lokal karena kompetisi.", "Memperkuat rantai makanan."],
+                answer: "Menyingkirkan spesies lokal karena kompetisi."
+            },
+            {
+                q: "Konservasi eksitu dilakukan di luar habitat aslinya. Contohnya adalah...",
+                options: ["Cagar alam", "Taman nasional", "Koleksi kebun binatang", "Hutan lindung", "Suaka margasatwa"],
+                answer: "Koleksi kebun binatang"
+            },
+             {
+                q: "Garis Weber memisahkan fauna Indonesia bagian tengah dengan bagian...",
+                options: ["Barat", "Timur", "Utara", "Selatan", "Tenggara"],
+                answer: "Timur"
+            },
+            {
+                q: "Prinsip utama dari penamaan ilmiah (binomial nomenklatur) adalah...",
+                options: ["Menggunakan bahasa lokal.", "Terdiri dari tiga kata.", "Menggunakan nama genus dan spesies.", "Ditulis dengan huruf kapital semua.", "Nama harus disetujui oleh publik."],
+                answer: "Menggunakan nama genus dan spesies."
+            },
+            {
+                q: "Apa yang merupakan produk dari keragaman hayati yang sangat penting untuk ketahanan pangan?",
+                options: ["Bahan bakar fosil.", "Varietas unggul tanaman pangan.", "Bahan kimia industri.", "Produk elektronik.", "Mineral tambang."],
+                answer: "Varietas unggul tanaman pangan."
+            },
+            {
+                q: "Keragaman hayati sangat penting karena memiliki nilai estetika dan budaya. Benar atau salah?",
+                options: ["Benar, seperti keindahan alam dan ritual adat.", "Salah, keragaman hayati hanya bernilai ekonomis.", "Hanya bernilai estetika, bukan budaya.", "Hanya bernilai budaya, bukan estetika.", "Tidak relevan dengan nilai estetika dan budaya."],
+                answer: "Benar, seperti keindahan alam dan ritual adat."
+            },
+            {
+                q: "Kerusakan terumbu karang merupakan ancaman serius terhadap keragaman hayati tingkat...",
+                options: ["Genetik", "Spesies", "Ekosistem", "Morfologi", "Habitat"],
+                answer: "Ekosistem"
+            }
+        ];
+
+        // Variabel Global
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let studentName = '';
+        let startTime = null;
+        let totalQuestions = quizData.length;
+        const STUDENT_STORAGE_KEY = 'quiz_student_completed';
+        const RESULT_STORAGE_KEY = 'quiz_results';
+
+        // Elemen DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultScreen = document.getElementById('result-screen');
+        const finishedMessage = document.getElementById('finished-message');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const studentNameInput = document.getElementById('student-name');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsListElement = document.getElementById('options-list');
+        const currentQNumElement = document.getElementById('current-q-num');
+        const totalQNumElement = document.getElementById('total-q-num');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const resultScoreElement = document.getElementById('result-score');
+        const finalStudentNameElement = document.getElementById('final-student-name');
+        const timeTakenElement = document.getElementById('time-taken');
+        const downloadResultsBtn = document.getElementById('download-results-btn');
+
+        // Inisialisasi: Periksa Status Kuis
+        document.addEventListener('DOMContentLoaded', () => {
+            totalQNumElement.textContent = totalQuestions;
+            checkQuizStatus();
+            // Aktifkan tombol start hanya jika nama terisi
+            studentNameInput.addEventListener('input', () => {
+                startQuizBtn.disabled = studentNameInput.value.trim() === '';
+            });
+        });
+
+        // 1. Logika Status Kuis
+        function checkQuizStatus() {
+            const completed = localStorage.getItem(STUDENT_STORAGE_KEY);
+            if (completed) {
+                // Sembunyikan semua dan tampilkan pesan sudah selesai
+                startScreen.style.display = 'none';
+                quizContainer.style.display = 'none';
+                resultScreen.style.display = 'none';
+                finishedMessage.style.display = 'block';
+            } else {
+                // Biarkan layar awal (start screen) muncul
+                startScreen.style.display = 'block';
+            }
+        }
+
+        // 2. Fungsi Memuat Soal ke DOM
+        function loadQuestion(index) {
+            if (index < 0 || index >= totalQuestions) return;
+
+            // Transisi halus: Sembunyikan sebentar sebelum memuat yang baru
+            const questionCard = document.querySelector('.question-card');
+            questionCard.style.animation = 'none';
+            questionCard.offsetHeight; // Trigger reflow
+            questionCard.style.animation = 'fadeIn 0.5s ease-out';
+            
+            currentQuestionIndex = index;
+            const currentQ = quizData[index];
+            
+            currentQNumElement.textContent = index + 1;
+            questionTextElement.textContent = currentQ.q;
+            optionsListElement.innerHTML = ''; // Bersihkan opsi sebelumnya
+
+            // Buat Opsi Jawaban
+            const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+            currentQ.options.forEach((option, i) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = 'question-' + index;
+                input.id = 'option-' + index + '-' + i;
+                input.className = 'option-input';
+                input.value = option;
+                
+                // Cek apakah opsi ini sudah pernah dijawab
+                if (userAnswers[index] === option) {
+                    input.checked = true;
+                }
+
+                input.addEventListener('change', (e) => handleAnswer(index, e.target.value));
+                
+                const label = document.createElement('label');
+                label.htmlFor = input.id;
+                label.className = 'option-label';
+                label.textContent = `${optionLabels[i]}. ${option}`;
+
+                li.appendChild(input);
+                li.appendChild(label);
+                optionsListElement.appendChild(li);
+            });
+            
+            updateNavigationButtons();
+        }
+
+        // 3. Menangani Jawaban Pengguna
+        function handleAnswer(qIndex, selectedAnswer) {
+            // Jawaban hanya bisa disubmit sekali per soal (saat pindah soal, jawaban tersimpan)
+            userAnswers[qIndex] = selectedAnswer;
+        }
+        
+        // 4. Memperbarui Tombol Navigasi
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            // Tombol Selanjutnya akan berubah menjadi "Kirim" pada soal terakhir
+            if (currentQuestionIndex === totalQuestions - 1) {
+                nextBtn.textContent = 'Kirim Jawaban';
+                nextBtn.className = 'btn-primary';
+            } else {
+                nextBtn.textContent = 'Selanjutnya »';
+                nextBtn.className = 'btn-primary';
+                // Non-aktifkan tombol Selanjutnya jika soal belum dijawab
+                nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+            }
+        }
+
+        // 5. Menghitung Skor
+        function calculateScore() {
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === quizData[index].answer) {
+                    correctCount++;
+                }
+            });
+            // Skor dihitung per soal benar, maks 100/25 = 4
+            return {
+                correct: correctCount,
+                score: (correctCount / totalQuestions) * 100
+            };
+        }
+
+        // 6. Menyelesaikan Kuis
+        function finishQuiz() {
+            const endTime = new Date();
+            const durationMs = endTime - startTime;
+            const minutes = Math.floor(durationMs / 60000);
+            const seconds = Math.floor((durationMs % 60000) / 1000);
+            const timeTaken = `${minutes}m ${seconds}s`;
+
+            const { correct, score } = calculateScore();
+
+            // Tampilkan Hasil
+            quizContainer.style.display = 'none';
+            resultScreen.style.display = 'block';
+            finalStudentNameElement.textContent = studentName;
+            resultScoreElement.textContent = `Skor Anda: ${correct} dari ${totalQuestions} (${score.toFixed(0)}/100)`;
+            timeTakenElement.textContent = `Waktu Pengerjaan: ${timeTaken}`;
+            
+            // Simpan Hasil Kuis dan Tandai Selesai di localStorage
+            saveResultToStorage(studentName, score.toFixed(0), timeTaken, endTime.toLocaleDateString());
+            localStorage.setItem(STUDENT_STORAGE_KEY, 'true'); // Tandai kuis sudah selesai
+        }
+        
+        // 7. Simpan Hasil ke LocalStorage
+        function saveResultToStorage(name, score, time, date) {
+            const newResult = { name, score, time, date };
+            let results = JSON.parse(localStorage.getItem(RESULT_STORAGE_KEY) || '[]');
+            results.push(newResult);
+            localStorage.setItem(RESULT_STORAGE_KEY, JSON.stringify(results));
+        }
+
+        // 8. Logika Tombol Navigasi
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+             // Pastikan soal yang sedang dikerjakan sudah dijawab sebelum pindah
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert("Anda harus memilih jawaban sebelum melanjutkan!");
+                return;
+            }
+
+            if (currentQuestionIndex < totalQuestions - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            } else {
+                // Soal terakhir, kirim kuis
+                finishQuiz();
+                // Non-aktifkan tombol
+                nextBtn.disabled = true;
+                prevBtn.disabled = true;
+            }
+        });
+
+        // 9. Tombol Mulai Kuis
+        startQuizBtn.addEventListener('click', () => {
+            studentName = studentNameInput.value.trim();
+            if (!studentName) return;
+
+            // Sembunyikan layar awal dan tampilkan kuis
+            startScreen.style.display = 'none';
+            quizContainer.style.display = 'block';
+            startTime = new Date(); // Catat waktu mulai
+            
+            // Reset jawaban jika tombol ditekan ulang (walaupun seharusnya dicegah oleh checkQuizStatus)
+            userAnswers.fill(null); 
+            
+            loadQuestion(0);
+        });
+        
+        // 10. Tombol Download Hasil Kuis (Simulasi Guru)
+        downloadResultsBtn.addEventListener('click', () => {
+            const results = JSON.parse(localStorage.getItem(RESULT_STORAGE_KEY) || '[]');
+            if (results.length === 0) {
+                alert("Belum ada hasil kuis yang tersimpan.");
+                return;
+            }
+
+            // Buat header CSV
+            let csvContent = "Nama,Skor,Waktu Selesai,Tanggal\n";
+
+            // Tambahkan data hasil
+            results.forEach(res => {
+                // Pastikan data tidak mengandung koma agar CSV tidak rusak
+                const nameClean = res.name.replace(/,/g, '');
+                csvContent += `${nameClean},${res.score},${res.time},${res.date}\n`;
+            });
+
+            // Membuat Blob dan Unduh
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            if (link.download !== undefined) { 
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", "hasil_kuis_keragaman_hayati.csv");
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        });
+        
+    </script>
+</body>
+</html>
